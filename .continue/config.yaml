@@ -1,0 +1,32 @@
+models:
+  - title: qwen2.5-1.5b-instruct
+    name: qwen2.5-1.5b-instruct
+    model: qwen2.5-coder:1.5b-instruct-q5_K_M
+    apiBase: http://localhost:11434
+    contextLength: 32768
+    maxContextTokens: 4096
+    temperature: 0.2 # 降低一点自由度
+    topP: 0.9
+    type: ollama
+    provider: ollama
+  - title: qwen3_1.7b-q4
+    name: qwen3_1.7b-q4
+    model: qwen3:1.7b-q4_K_M
+    apiBase: http://localhost:11434
+    contextLength: 32768
+    maxContextTokens: 4096
+    temperature: 0.7
+    topP: 0.9
+    type: ollama
+    provider: ollama
+tabAutocompleteModel:
+  model: qwen2.5-coder:1.5b-instruct-q5_K_M
+  apiBase: http://localhost:11434
+  provider: ollama
+  title: qwen2.5-1.5b-instruct
+autocomplete:
+  prefixLines: 20
+  suffixLines: 5
+  debounceTime: 150
+  timeout: 6000
+  maxContextTokens: 2048

@@ -1,0 +1,54 @@
+# docker-compose.yml
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./models:/root/.ollama/models
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_MAX_LOADED_MODELS=1     # 只加载一个模型
+      - OLLAMA_KEEP_ALIVE=5m           # 模型常驻内存，避免反复加载
+    deploy:
+      resources:
+        limits:
+          memory: 12G   # 显式限制，防止超用
+    restart: unless-stopped
+    # 彻底重置 entrypoint 为 shell，并传入命令
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      "
+      # 启动 ollama 服务（后台）
+      ollama serve &
+      
+      # 等待服务启动
+      sleep 5
+
+      # 拉取模型
+      echo '📥 开始下载 qwen:7b-chat-q4_K_M...'
+      ollama pull qwen:7b-chat-q4_K_M || echo '⚠️ 下载失败'
+
+      echo '📥 开始下载 qwen3:4b-instruct-2507-q4_K_M...'
+      ollama pull qwen3:4b-instruct-2507-q4_K_M || echo '⚠️ 下载失败'
+
+      echo '📥 开始下载 qwen3:4b-instruct...'
+      ollama pull qwen3:4b-instruct || echo '⚠️ 下载失败'
+
+      echo '📥 开始下载 qwen2.5-coder:3b...'
+      ollama pull qwen2.5-coder:3b || echo '⚠️ 下载失败'
+
+      echo '📥 开始下载 qwen3:1.7b-fp16...'
+      ollama pull qwen3:1.7b-fp16 || echo '⚠️ 下载失败'
+
+      echo '📥 开始下载 qwen3:1.7b-q4_K_M...'
+      ollama pull qwen3:1.7b-q4_K_M || echo '⚠️ 下载失败'
+
+      echo '📥 开始下载 qwen2.5-coder:1.5b-instruct-q5_K_M...'
+      ollama pull qwen2.5-coder:1.5b-instruct-q5_K_M || echo '⚠️ 下载失败'
+
+      echo '✅ 所有模型下载完成！服务持续运行中...'
+      
+      # 保持容器不退出（等待 ollama serve）
+      wait
+      "
